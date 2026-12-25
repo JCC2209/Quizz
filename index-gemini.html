@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12352f">
+<meta name="description" content="Sextant : choisissez six catégories et tirez des cartes de culture générale à l'infini.">
+<title>Sextant, cartes de culture générale</title>
+<style>
+:root{
+  --table:#12352f; --table-2:#1c4a42; --line:#3b6a61; --card:#fff; --ink:#14221f; --soft:#52635f;
+  --on-table:#eef5f2; --on-table-soft:#b4ccc5; --go:#ffd23f;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--table);color:var(--on-table);
+  font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--table);border-top:1px solid var(--line);
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:688px;margin:0 auto;display:flex;gap:10px}
+.btn{min-height:50px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--table-2);font-weight:600}
+.btn.main{flex:1;background:var(--go);border-color:var(--go);color:#1d1a05}
+.btn:disabled{cursor:default;opacity:.45}
+.btn.main:disabled{background:var(--table-2);border-color:var(--line);color:var(--on-table);opacity:1}
+.link{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--on-table)}
+
+h1{font-size:2.5rem;line-height:1;letter-spacing:-.03em;margin:8px 0 10px;font-weight:800}
+.intro{margin:0;color:var(--on-table-soft);max-width:46ch}
+.tools{display:flex;gap:0 22px;margin:8px 0;flex-wrap:wrap}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cat{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 10px;text-align:left;
+  border:1px solid var(--line);border-radius:12px;background:transparent;font-weight:600;line-height:1.2;font-size:.95rem}
+.cat .emo{font-size:1.35rem;width:30px;text-align:center;flex:none}
+.cat[aria-pressed=true]{background:var(--card);border-color:var(--card);color:var(--ink)}
+.full .cat[aria-pressed=false]{opacity:.5}
+.die{width:30px;height:30px;flex:none;display:block}
+.cat small{display:block;font-weight:400;font-size:.78rem;opacity:.75}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.top .num{font-weight:700;font-variant-numeric:tabular-nums}
+.top .link{padding:6px 0}
+.card{background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #0005}
+.row{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #dfe6e4;padding:13px 14px;align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row:focus-visible{outline-color:var(--ink);outline-offset:-3px}
+.row .txt{flex:1;min-width:0}
+.row .lab{display:block;font-size:.8rem;font-weight:700}
+.row .lab i{font-style:normal;font-weight:400;color:var(--soft)}
+.row .ch{display:block;margin-top:4px;font-size:.92rem;color:var(--soft)}
+.row .q{display:block;overflow-wrap:break-word}
+.row .a{display:block;margin-top:5px;font-weight:800;font-size:1.08rem;overflow-wrap:break-word}
+.row .hint{display:block;margin-top:3px;font-size:.85rem;color:var(--soft)}
+.rolled .row:not(.hit){opacity:.38}
+.row.hit{background:#fff6cf}
+.deal{animation:deal .28s ease-out}
+@keyframes deal{from{transform:translateY(18px) rotate(-.8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.deal{animation:none}}
+.under{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.status{font-size:.87rem;color:var(--on-table-soft)}
+
+dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:#fff;color:var(--ink)}
+dialog::backdrop{background:#06151299}
+dialog h2{margin:0 0 8px;font-size:1.3rem}
+dialog p{margin:0 0 12px;color:var(--soft);font-size:.95rem}
+dialog label{display:block;font-weight:700;margin-bottom:5px}
+dialog input{width:100%;min-height:48px;border:1px solid #8b9b97;border-radius:10px;padding:8px 12px;font-size:16px;margin-bottom:14px;background:#fff}
+dialog :focus-visible{outline-color:#1d5fc4}
+dialog h3{margin:18px 0 6px;font-size:1.02rem}
+dialog select,dialog textarea{width:100%;min-height:48px;border:1px solid #8b9b97;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+dialog textarea{min-height:90px;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg button{min-height:46px;border:1px solid #8b9b97;border-radius:10px;background:#fff;font-weight:600;font-size:.88rem;padding:4px}
+.seg [aria-pressed=true]{background:var(--table);border-color:var(--table);color:#fff}
+dialog label.chk{display:flex;gap:12px;align-items:flex-start;font-weight:600;padding:9px 0;margin:0}
+.chk input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--table)}
+.chk small{display:block;font-weight:400;color:var(--soft);font-size:.87rem}
+.col{display:grid;grid-template-columns:30px 1fr 124px;gap:10px;align-items:center;margin-bottom:8px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+dialog .acts{display:flex;gap:10px;flex-wrap:wrap}
+dialog .btn{background:#fff;border-color:#8b9b97}
+dialog .btn.main{background:var(--table);border-color:var(--table);color:#fff}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));margin:auto;max-width:440px;background:var(--ink);color:#fff;
+  border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:.93rem}
+</style>
+</head>
+<body>
+
+<main class="wrap" id="setup">
+  <h1>Sextant</h1>
+  <p class="intro">Choisissez six catégories. Elles reçoivent leur couleur dans l'ordre où vous les touchez.</p>
+  <div class="tools">
+    <button class="link" id="random">Choisir au hasard</button>
+    <button class="link" id="clear">Tout effacer</button>
+    <button class="link setOpen">Niveau, dé et couleurs</button>
+    <button class="link" id="aiOpen">Questions par IA</button>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="bar"><div>
+    <button class="btn" id="resume" hidden>Reprendre</button>
+    <button class="btn main" id="start" disabled></button>
+  </div></div>
+</main>
+
+<main class="wrap" id="game" hidden>
+  <div class="top">
+    <span class="num" id="num"></span>
+    <span><button class="link setOpen">Réglages</button>&ensp;<button class="link" id="back">Catégories</button></span>
+  </div>
+  <section class="card" id="card" aria-label="Carte"></section>
+  <div class="under">
+    <button class="link" id="all">Voir toutes les réponses</button>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="bar"><div>
+    <button class="btn" id="prev" aria-label="Carte précédente">←</button>
+    <button class="btn" id="roll">Lancer le dé</button>
+    <button class="btn main" id="next">Carte suivante</button>
+  </div></div>
+</main>
+
+<dialog id="set" aria-labelledby="setTitle">
+  <h2 id="setTitle">Réglages</h2>
+  <h3>Niveau de difficulté</h3>
+  <div class="seg" id="level"><button data-l="0">Mélangé</button><button data-l="1">Facile</button><button data-l="2">Moyen</button><button data-l="3">Difficile</button></div>
+  <h3>Partie</h3>
+  <label class="chk"><input type="checkbox" id="dice"><span>Dé dans l'application<small>Décochez si vous jouez avec un vrai dé ou un plateau.</small></span></label>
+  <label class="chk"><input type="checkbox" id="online"><span>Questions en ligne<small>Ajoute celles de Quizz API (quizzapi.jomoreschi.fr) pour dix catégories. Sans connexion, le jeu continue avec sa propre banque.</small></span></label>
+  <h3>Couleurs</h3>
+  <p>Reprenez celles de votre jeu. Une couleur déjà prise est échangée.</p>
+  <div id="cols"></div>
+  <div class="acts"><button class="btn main" id="setClose">Terminé</button></div>
+</dialog>
+
+<dialog id="ai" aria-labelledby="aiTitle">
+  <h2 id="aiTitle">Questions par IA</h2>
+  <p>Une réponse générée peut parfois être fausse.</p>
+  <h3>Gratuit, sans clé</h3>
+  <p>Copiez la demande, envoyez-la à l'assistant IA de votre choix, puis collez sa réponse ici. Les questions restent dans ce navigateur.</p>
+  <div class="acts" style="margin-bottom:12px"><button class="btn" id="copy">Copier la demande</button></div>
+  <label for="paste">Réponse de l'assistant</label>
+  <textarea id="paste" spellcheck="false" placeholder='{"Géographie":[…]}'></textarea>
+  <div class="acts"><button class="btn" id="import">Ajouter ces questions</button><button class="btn" id="wipe">Effacer</button></div>
+  <h3>Automatique, avec Gemini ou Claude</h3>
+  <p id="aiState" hidden></p>
+  <label id="provLabel">Fournisseur</label>
+  <div class="seg two" id="provider" role="group" aria-labelledby="provLabel" style="margin-bottom:12px">
+    <button type="button" data-p="gemini">Gemini</button>
+    <button type="button" data-p="claude">Claude</button>
+  </div>
+  <p id="aiHint"></p>
+  <label for="key" id="keyLabel">Clé API</label>
+  <input id="key" type="password" autocomplete="off" spellcheck="false">
+  <label for="model">Modèle</label>
+  <input id="model" autocomplete="off" spellcheck="false">
+  <div class="acts">
+    <button class="btn main" id="aiSave">Enregistrer</button>
+    <button class="btn" id="aiOff">Désactiver</button>
+    <button class="btn" id="aiClose">Fermer</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ------------------------------------------------------------------
+   BANQUE DE QUESTIONS
+   "# Nom | emoji" ouvre une catégorie, puis une ligne = "question | réponse | niveau"
+   (1 facile, 2 moyen, 3 difficile).
+   Ajoutez autant de lignes ou de catégories que vous voulez.
+------------------------------------------------------------------- */
+const SOURCE = `
+# Géographie | 🌍
+Quelle est la capitale de l'Australie ? | Canberra | 2
+Quel est le plus petit État du monde par sa superficie ? | Le Vatican | 1
+Quel fleuve traverse Budapest ? | Le Danube | 2
+Dans quel pays se trouve la ville de Tombouctou ? | Le Mali | 3
+Quel est le plus grand océan du monde ? | L'océan Pacifique | 1
+Quelle est la capitale du Canada ? | Ottawa | 2
+Quel détroit sépare l'Espagne du Maroc ? | Le détroit de Gibraltar | 1
+Quel est le plus haut sommet d'Afrique ? | Le Kilimandjaro | 1
+Quel pays a la forme d'une botte ? | L'Italie | 1
+Quelle est la capitale de la Nouvelle-Zélande ? | Wellington | 3
+Quelle mer borde à la fois l'Égypte et l'Arabie saoudite ? | La mer Rouge | 2
+Quel est le plus long fleuve de France ? | La Loire | 1
+Dans quel pays se trouve le désert d'Atacama ? | Le Chili | 3
+Quelle est la plus grande île du monde ? | Le Groenland | 2
+Quelle ville est à cheval sur l'Europe et l'Asie ? | Istanbul | 1
+Quelle est la capitale de l'Islande ? | Reykjavik | 2
+Quel pays compte le plus grand nombre de lacs au monde ? | Le Canada | 3
+Quelle est la préfecture de la Corse-du-Sud ? | Ajaccio | 2
+Quelle chaîne de montagnes sépare traditionnellement l'Europe de l'Asie en Russie ? | L'Oural | 2
+Quel pays enclavé est entièrement entouré par l'Afrique du Sud ? | Le Lesotho | 3
+
+# Histoire | 🏛️
+En quelle année le mur de Berlin est-il tombé ? | 1989 | 1
+Qui a été sacré empereur des Français en 1804 ? | Napoléon Ier | 1
+Quel roi de France était surnommé le Roi-Soleil ? | Louis XIV | 1
+En quelle année a eu lieu la bataille de Marignan ? | 1515 | 2
+Quelle reine d'Égypte fut l'alliée de Marc Antoine ? | Cléopâtre VII | 1
+Quel navigateur a atteint l'Amérique en 1492 ? | Christophe Colomb | 1
+Quel traité a officiellement mis fin à la guerre entre l'Allemagne et les Alliés en 1919 ? | Le traité de Versailles | 2
+Dans quelle ville Jeanne d'Arc a-t-elle été brûlée vive ? | Rouen | 2
+Quel volcan a enseveli Pompéi en 79 ? | Le Vésuve | 2
+Qui fut le premier président des États-Unis ? | George Washington | 1
+En quelle année les femmes françaises ont-elles voté pour la première fois ? | 1945 | 3
+Quel roi de France a signé l'édit de Nantes en 1598 ? | Henri IV | 2
+Quel peuple avait pour capitale Tenochtitlan ? | Les Aztèques | 3
+Qui a présidé l'Afrique du Sud de 1994 à 1999 ? | Nelson Mandela | 1
+Quel conflit a opposé le Nord et le Sud des États-Unis de 1861 à 1865 ? | La guerre de Sécession | 2
+Quel général carthaginois a traversé les Alpes avec des éléphants ? | Hannibal | 3
+Quelle révolution a eu lieu en Russie en octobre 1917 ? | La révolution bolchevique (ou d'Octobre) | 2
+Quel ministre a fait abolir la peine de mort en France en 1981 ? | Robert Badinter | 3
+Quel chef gaulois a été vaincu à Alésia ? | Vercingétorix | 1
+Quel jour de 1944 le débarquement de Normandie a-t-il commencé ? | Le 6 juin | 1
+
+# Sciences | 🔬
+Quel est le symbole chimique de l'or ? | Au | 1
+Quelle particule porte une charge électrique négative ? | L'électron | 2
+Quel gaz les plantes absorbent-elles pour la photosynthèse ? | Le dioxyde de carbone (CO₂) | 1
+Qui a formulé la théorie de la relativité générale ? | Albert Einstein | 1
+Quelle est l'unité de la résistance électrique ? | L'ohm | 2
+Quel est l'élément chimique le plus léger ? | L'hydrogène | 2
+À quelle température l'eau bout-elle au niveau de la mer, en degrés Celsius ? | 100 °C | 1
+Qui a découvert la radioactivité naturelle en 1896 ? | Henri Becquerel | 3
+Combien de côtés possède un dodécagone ? | Douze | 3
+Quelle échelle mesure l'acidité d'une solution ? | L'échelle de pH | 2
+Quel métal est liquide à température ambiante ? | Le mercure | 1
+Quel scientifique est associé à la chute d'une pomme ? | Isaac Newton | 1
+Quel est le gaz le plus abondant dans l'air ? | Le diazote (azote) | 2
+De quel atome le diamant est-il constitué ? | Le carbone | 2
+Quel est le seul nombre premier pair ? | 2 | 2
+Quel savant a proposé la théorie de la sélection naturelle dans « L'Origine des espèces » ? | Charles Darwin | 1
+Comment appelle-t-on le passage direct de l'état solide à l'état gazeux ? | La sublimation | 3
+Quelle est l'unité de mesure de la fréquence ? | Le hertz | 2
+Quel chimiste russe a publié en 1869 un célèbre tableau des éléments ? | Dmitri Mendeleïev | 3
+Combien vaut un angle plat, en degrés ? | 180° | 1
+
+# Cinéma | 🎬
+Qui a réalisé « Titanic » ? | James Cameron | 1
+Quel acteur joue le Joker dans « The Dark Knight » ? | Heath Ledger | 2
+Dans quelle ville se tient le festival qui remet la Palme d'or ? | Cannes | 1
+Quel film de Jean-Pierre Jeunet se déroule à Montmartre avec Audrey Tautou ? | Le Fabuleux Destin d'Amélie Poulain | 1
+Qui a réalisé « Psychose » ? | Alfred Hitchcock | 2
+Quel film a remporté l'Oscar du meilleur film en 2020 ? | Parasite | 2
+Quel duo a inventé le cinématographe ? | Les frères Lumière | 1
+Qui joue le personnage principal de « Forrest Gump » ? | Tom Hanks | 1
+Dans « Matrix », quelle est la couleur de la pilule que choisit Neo ? | Rouge | 1
+Quel film français de 2011, muet et en noir et blanc, a reçu l'Oscar du meilleur film ? | The Artist | 2
+Qui a réalisé « Pulp Fiction » ? | Quentin Tarantino | 1
+Quel réalisateur a signé « Les Dents de la mer » ? | Steven Spielberg | 2
+Dans quel film trouve-t-on l'hôtel Overlook ? | Shining | 3
+Qui a réalisé « Les Quatre Cents Coups » ? | François Truffaut | 3
+Quelle actrice joue Ripley dans « Alien » ? | Sigourney Weaver | 2
+Qui a composé la musique du film « Le Bon, la Brute et le Truand » ? | Ennio Morricone | 2
+Quel duo d'acteurs porte « Intouchables » ? | François Cluzet et Omar Sy | 1
+Quel réalisateur a signé « Le Voyage dans la Lune » en 1902 ? | Georges Méliès | 3
+Quel film de Christopher Nolan met en scène des voleurs de rêves ? | Inception | 2
+Quel est le prénom du parrain joué par Marlon Brando ? | Vito (Corleone) | 3
+
+# Musique | 🎵
+Combien de cordes compte un violon ? | Quatre | 2
+Quel compositeur a écrit « Les Quatre Saisons » ? | Antonio Vivaldi | 1
+Quel groupe a sorti l'album « Abbey Road » ? | Les Beatles | 1
+Qui chante « La Vie en rose » en 1947 ? | Édith Piaf | 1
+Quel duo français a sorti l'album « Discovery » ? | Daft Punk | 2
+Combien de touches possède un piano standard ? | 88 | 3
+Quel chanteur était surnommé « The King » ? | Elvis Presley | 1
+Qui a composé le « Boléro » créé en 1928 ? | Maurice Ravel | 2
+De quel pays vient le groupe ABBA ? | La Suède | 1
+Qui était le chanteur de Queen ? | Freddie Mercury | 1
+Quel compositeur devenu sourd a écrit la Neuvième Symphonie et son « Hymne à la joie » ? | Ludwig van Beethoven | 1
+De quel pays Bob Marley était-il originaire ? | La Jamaïque | 1
+Qui a composé l'opéra « Carmen » ? | Georges Bizet | 2
+Quel chanteur belge a interprété « Ne me quitte pas » ? | Jacques Brel | 1
+Quel album de Michael Jackson est sorti en 1982 ? | Thriller | 2
+À quelle famille d'instruments appartient le saxophone ? | Les bois | 3
+Qui a composé « La Flûte enchantée » ? | Mozart | 2
+Quelle chanteuse a sorti l'album « 21 » avec « Rolling in the Deep » ? | Adele | 2
+Quel artiste français a sorti l'album « Histoire de Melody Nelson » ? | Serge Gainsbourg | 3
+Combien de lignes compte une portée ? | Cinq | 2
+
+# Littérature | 📚
+Qui a écrit « Les Misérables » ? | Victor Hugo | 1
+Quel roman d'Alexandre Dumas raconte la vengeance d'Edmond Dantès ? | Le Comte de Monte-Cristo | 2
+Qui a écrit « L'Étranger » ? | Albert Camus | 1
+Quel auteur a créé Sherlock Holmes ? | Arthur Conan Doyle | 1
+Quel poète a publié « Les Fleurs du mal » ? | Charles Baudelaire | 1
+Qui a écrit « Don Quichotte » ? | Miguel de Cervantes | 2
+Quelle romancière a créé Hercule Poirot ? | Agatha Christie | 1
+Dans quelle pièce de Molière trouve-t-on Harpagon ? | L'Avare | 1
+Qui a écrit « 1984 » ? | George Orwell | 1
+Quel est le premier tome de la saga des Rougon-Macquart ? | La Fortune des Rougon | 3
+Quel auteur-aviateur a écrit « Le Petit Prince » ? | Antoine de Saint-Exupéry | 1
+Qui a écrit « Orgueil et Préjugés » ? | Jane Austen | 2
+Dans quelle ville se déroule « Roméo et Juliette » ? | Vérone | 2
+Quelle autrice a écrit « Le Deuxième Sexe » ? | Simone de Beauvoir | 3
+Qui a écrit « Guerre et Paix » ? | Léon Tolstoï | 2
+Quel est le nom du capitaine du Nautilus chez Jules Verne ? | Le capitaine Nemo | 1
+Quelle romancière anglaise a créé Frankenstein ? | Mary Shelley | 3
+Qui a écrit « À la recherche du temps perdu » ? | Marcel Proust | 2
+Comment s'appelle l'héroïne de Flaubert qui épouse un médecin de campagne ? | Emma Bovary | 3
+Quel philosophe a écrit « Candide » ? | Voltaire | 2
+
+# Sport | ⚽
+Combien de joueurs une équipe de rugby à XV aligne-t-elle ? | Quinze | 1
+Dans quelle ville se dispute le tournoi de tennis de Wimbledon ? | Londres | 1
+En quelle année la France a-t-elle gagné sa première Coupe du monde masculine de football ? | 1998 | 1
+Quelle est la distance officielle d'un marathon ? | 42,195 km | 2
+De quelle couleur est le maillot du leader du Tour de France ? | Jaune | 1
+Quel pays a inventé le judo ? | Le Japon | 1
+Combien de points vaut un essai au rugby à XV ? | Cinq | 2
+Combien d'anneaux compte le drapeau olympique ? | Cinq | 1
+Quel sprinteur jamaïcain a couru le 100 m en 9,58 secondes ? | Usain Bolt | 1
+Combien de quilles vise-t-on au bowling ? | Dix | 2
+Dans quelle ville ont eu lieu les premiers Jeux olympiques modernes, en 1896 ? | Athènes | 2
+Quel sport pratique-t-on avec un volant ? | Le badminton | 1
+Combien de temps dure un round de boxe professionnelle masculine ? | Trois minutes | 3
+Quelle nage est la plus rapide ? | Le crawl | 2
+Quel boxeur est né sous le nom de Cassius Clay ? | Mohamed Ali | 2
+Au tennis, quel score suit 30 ? | 40 | 1
+Combien de joueurs une équipe de handball a-t-elle sur le terrain, gardien compris ? | Sept | 2
+Quel nom porte le tapis ou l'aire de combat du sumo ? | Le dohyo | 3
+Quel numéro Michael Jordan portait-il surtout aux Chicago Bulls ? | Le 23 | 3
+Sur quelle surface se joue Roland-Garros ? | La terre battue | 1
+
+# Art et peinture | 🎨
+Qui a peint « La Joconde » ? | Léonard de Vinci | 1
+Quel peintre a réalisé « Guernica » ? | Pablo Picasso | 1
+Dans quel musée parisien se trouve « La Joconde » ? | Le Louvre | 1
+Quel peintre est célèbre pour ses « Nymphéas » ? | Claude Monet | 1
+Qui a sculpté « Le Penseur » ? | Auguste Rodin | 1
+Quel artiste a peint « La Nuit étoilée » ? | Vincent van Gogh | 1
+Qui a peint le plafond de la chapelle Sixtine ? | Michel-Ange | 1
+Quel mouvement Salvador Dalí représentait-il ? | Le surréalisme | 2
+Quel peintre norvégien a créé « Le Cri » ? | Edvard Munch | 2
+Quelles sont les trois couleurs primaires en peinture traditionnelle ? | Rouge, jaune et bleu | 1
+Qui a peint « La Liberté guidant le peuple » ? | Eugène Delacroix | 2
+Quel artiste du pop art a représenté des boîtes de soupe Campbell ? | Andy Warhol | 2
+Qui a peint « La Jeune Fille à la perle » ? | Johannes Vermeer | 2
+Quelle peintre mexicaine est célèbre pour ses autoportraits ? | Frida Kahlo | 2
+Quelle technique consiste à peindre sur un enduit encore frais ? | La fresque | 3
+Qui a peint « Le Baiser », recouvert de feuilles d'or ? | Gustav Klimt | 2
+Quel peintre belge a écrit « Ceci n'est pas une pipe » sur un tableau ? | René Magritte | 2
+Quel peintre français est la figure majeure du pointillisme ? | Georges Seurat | 3
+Qui a peint « La Naissance de Vénus » conservée à Florence ? | Sandro Botticelli | 3
+Quel peintre néerlandais a réalisé « La Ronde de nuit » ? | Rembrandt | 3
+
+# Gastronomie | 🍽️
+Quel est l'ingrédient principal du houmous ? | Le pois chiche | 1
+De quel pays vient la paella ? | L'Espagne | 1
+Quelle épice est tirée des stigmates d'un crocus ? | Le safran | 3
+Avec quel lait fabrique-t-on le roquefort ? | Le lait de brebis | 2
+Quelle sauce réunit jaune d'œuf, huile et moutarde ? | La mayonnaise | 1
+De quelle région française vient la choucroute garnie ? | L'Alsace | 1
+Quel fruit donne le guacamole ? | L'avocat | 1
+Quel poisson trouve-t-on dans la brandade ? | La morue | 2
+De quelle céréale fait-on le saké ? | Le riz | 2
+Quel fromage utilise-t-on dans un tiramisu ? | Le mascarpone | 2
+De quelle ville la bouillabaisse est-elle la spécialité ? | Marseille | 1
+Quel légume sert de base à la soupe bortsch ? | La betterave | 3
+Avec quelle plante fabrique-t-on la tequila ? | L'agave bleu | 2
+Quelle pâte utilise-t-on pour faire des éclairs ? | La pâte à choux | 2
+Quel champignon noir du Périgord est très recherché ? | La truffe | 1
+De quelle ville le kouign-amann est-il originaire ? | Douarnenez | 3
+Que signifie « al dente » pour des pâtes ? | Encore fermes sous la dent | 1
+Quel fruit sec entre dans la recette du financier ? | L'amande | 3
+Quelle boisson obtient-on en faisant fermenter du jus de pomme ? | Le cidre | 1
+Quelle tarte aux pommes renversée porte le nom de deux sœurs ? | La tarte Tatin | 2
+
+# Animaux | 🐾
+Quel est l'animal terrestre le plus rapide ? | Le guépard | 1
+Combien de cœurs possède une pieuvre ? | Trois | 3
+Quel est le plus grand animal du monde ? | La baleine bleue | 1
+Quel mammifère est capable de vol battu ? | La chauve-souris | 2
+Comment appelle-t-on la femelle du sanglier ? | La laie | 2
+De quoi se nourrit presque exclusivement le panda géant ? | De bambou | 1
+Quel oiseau est le plus grand du monde ? | L'autruche | 1
+Combien de pattes a une araignée ? | Huit | 1
+Quel mammifère pond des œufs et possède un bec de canard ? | L'ornithorynque | 2
+Comment appelle-t-on le petit de la biche ? | Le faon | 1
+Quel animal blatère ? | Le chameau ou le dromadaire | 3
+Combien de bosses a un dromadaire ? | Une | 1
+Quel insecte produit la soie ? | Le ver à soie (chenille du bombyx) | 2
+Quel félin a une crinière ? | Le lion | 1
+Chez l'hippocampe, qui porte les œufs ? | Le mâle | 3
+Comment appelle-t-on un groupe de loups ? | Une meute | 1
+De quel pays le kangourou est-il l'emblème ? | L'Australie | 1
+Quel animal peut tourner ses yeux indépendamment et changer de couleur ? | Le caméléon | 1
+Quel est le cri de la chouette ? | Elle hulule (ou chuinte) | 3
+Quel poisson remonte les rivières pour se reproduire là où il est né ? | Le saumon | 2
+
+# Corps humain | 🫀
+Combien d'os compte un squelette adulte ? | 206 | 2
+Quel est l'organe le plus étendu du corps humain ? | La peau | 1
+Où se trouve le tibia ? | Dans la jambe | 1
+Quel organe produit l'insuline ? | Le pancréas | 2
+Combien de dents un adulte a-t-il, dents de sagesse comprises ? | 32 | 1
+Quel est l'os le plus long du corps ? | Le fémur | 1
+Quel groupe sanguin est dit donneur universel ? | O négatif | 2
+Combien de cavités compte le cœur ? | Quatre | 2
+Quelle partie de l'œil lui donne sa couleur ? | L'iris | 1
+Où se trouve le plus petit os du corps, l'étrier ? | Dans l'oreille (moyenne) | 2
+Quelles cellules transportent l'oxygène dans le sang ? | Les globules rouges | 1
+Combien de paires de chromosomes possède en général une cellule humaine ? | 23 | 2
+Quel organe filtre le sang pour produire l'urine ? | Le rein | 1
+Quelle vitamine la peau fabrique-t-elle grâce au soleil ? | La vitamine D | 1
+Quel muscle principal permet de respirer ? | Le diaphragme | 2
+Comment s'appelle l'os de la mâchoire inférieure ? | La mandibule | 3
+Quel tissu relie les muscles aux os ? | Le tendon | 3
+Combien de vertèbres cervicales possède l'être humain ? | Sept | 3
+Quelle artère part du ventricule gauche du cœur ? | L'aorte | 3
+Quel os plat protège l'avant du genou ? | La rotule (patella) | 1
+
+# Espace | 🚀
+Quelle planète est la plus proche du Soleil ? | Mercure | 1
+Quelle est la plus grande planète du Système solaire ? | Jupiter | 1
+Qui a marché le premier sur la Lune ? | Neil Armstrong | 1
+Comment s'appelle notre galaxie ? | La Voie lactée | 1
+Quelle planète est surnommée la planète rouge ? | Mars | 1
+Qui fut le premier humain dans l'espace ? | Youri Gagarine | 2
+Quel corps céleste a perdu son statut de planète en 2006 ? | Pluton | 1
+Combien de planètes compte le Système solaire ? | Huit | 1
+Quel était le nom du premier satellite artificiel ? | Spoutnik 1 | 2
+Quelle chienne a été envoyée en orbite en 1957 ? | Laïka | 2
+Comment s'appelle la plus grande lune de Saturne ? | Titan | 3
+Quel télescope spatial a été lancé en 1990 ? | Hubble | 2
+Quelle mission a déposé les premiers hommes sur la Lune ? | Apollo 11 | 1
+Quel est le seul satellite naturel de la Terre ? | La Lune | 1
+Quel Français a passé plusieurs mois à bord de l'ISS en 2016 et 2017 ? | Thomas Pesquet | 1
+Combien de temps met environ la lumière du Soleil pour nous parvenir ? | Huit minutes | 3
+Dans quelle région française d'outre-mer se trouve le port spatial européen ? | La Guyane (Kourou) | 2
+Quelle planète est la plus chaude du Système solaire ? | Vénus | 3
+Quelle comète revient environ tous les 76 ans ? | La comète de Halley | 2
+Quelle est la grande galaxie spirale la plus proche de la nôtre ? | Andromède | 3
+
+# Mythologie | ⚡
+Qui est le roi des dieux grecs ? | Zeus | 1
+Quel est l'équivalent romain de Poséidon ? | Neptune | 2
+Quel héros a accompli douze travaux ? | Héraclès (Hercule) | 1
+Quelle créature Thésée a-t-il tuée dans le labyrinthe ? | Le Minotaure | 1
+Quel dieu nordique manie le marteau Mjöllnir ? | Thor | 1
+Quelle gorgone changeait les hommes en pierre ? | Méduse | 1
+Quel dieu égyptien a une tête de chacal ? | Anubis | 2
+Qui a volé le feu aux dieux pour le donner aux hommes ? | Prométhée | 2
+Quelle est la déesse grecque de l'amour ? | Aphrodite | 1
+Combien de têtes a Cerbère, le plus souvent ? | Trois | 2
+Quel héros met dix ans à rentrer à Ithaque ? | Ulysse | 1
+Qui s'est approché trop près du Soleil avec des ailes de cire ? | Icare | 1
+Quel père des dieux nordiques est borgne ? | Odin | 2
+Qui a ouvert la jarre contenant tous les maux ? | Pandore | 2
+Quels jumeaux sont liés à la fondation de Rome ? | Romulus et Rémus | 1
+Quelle partie du corps d'Achille était vulnérable ? | Le talon | 1
+Quel poète est descendu aux Enfers chercher Eurydice ? | Orphée | 3
+Quelle énigmatique créature Œdipe a-t-il vaincue près de Thèbes ? | Le Sphinx | 3
+Quel est le nom de l'arbre-monde nordique ? | Yggdrasil | 3
+Quel est le cheval ailé de la mythologie grecque ? | Pégase | 2
+
+# Séries TV | 📺
+Dans quelle ville vivent les personnages de « Friends » ? | New York | 1
+Quel est le métier de départ de Walter White dans « Breaking Bad » ? | Professeur de chimie | 1
+Dans « Game of Thrones », quelle famille a pour emblème un loup ? | Les Stark | 1
+Dans quelle série suit-on une agence d'artistes parisienne, ASK ? | Dix pour cent | 2
+Quel est le prénom du docteur House ? | Gregory | 2
+Dans quelle ville fictive se déroule « Stranger Things » ? | Hawkins | 2
+Qui joue le roi Arthur dans « Kaamelott » ? | Alexandre Astier | 1
+Dans « The Office » (US), que vend l'entreprise Dunder Mifflin ? | Du papier | 3
+Quel acteur incarne Assane Diop dans « Lupin » ? | Omar Sy | 1
+Quel est le nom du bar dans « How I Met Your Mother » ? | Le MacLaren's | 2
+Quel acteur joue le père, Hal, dans « Malcolm » ? | Bryan Cranston | 3
+Quelle série coréenne de 2021 met en scène des jeux d'enfants mortels ? | Squid Game | 1
+Quel est le nom du vaisseau du docteur dans « Doctor Who » ? | Le TARDIS | 2
+Dans « La Casa de Papel », quels surnoms portent les braqueurs ? | Des noms de villes | 1
+Quels deux agents enquêtent dans « X-Files » ? | Mulder et Scully | 2
+Dans quelle ville se déroule « The Wire » ? | Baltimore | 3
+Quelle série suit la famille royale britannique sous Elizabeth II ? | The Crown | 1
+Quelle série raconte la vie d'une famille mafieuse du New Jersey ? | Les Soprano | 2
+Quelle série suit des rescapés du vol Oceanic 815 ? | Lost | 1
+Dans « Peaky Blinders », dans quelle ville vit la famille Shelby ? | Birmingham | 3
+
+# Jeux vidéo | 🎮
+Quel est le métier d'origine le plus connu de Mario ? | Plombier | 1
+Quelle entreprise a créé la PlayStation ? | Sony | 1
+Dans « The Legend of Zelda », comment s'appelle le héros ? | Link | 1
+Quel jeu de blocs a été créé par Alexeï Pajitnov ? | Tetris | 1
+Quelle est la couleur de Sonic ? | Bleu | 1
+Quel studio suédois a créé « Minecraft » ? | Mojang | 2
+Combien de fantômes poursuivent Pac-Man ? | Quatre | 2
+Quelle archéologue est l'héroïne de « Tomb Raider » ? | Lara Croft | 1
+Quel studio polonais a développé « The Witcher 3 » ? | CD Projekt Red | 3
+Quelle entreprise française édite « Assassin's Creed » ? | Ubisoft | 2
+Quel numéro porte Pikachu dans le Pokédex national ? | 25 | 2
+Dans quelle série de jeux construit-on et gère-t-on la vie de personnages virtuels parlant simlish ? | Les Sims | 1
+Quel jeu de tennis rudimentaire Atari a-t-il lancé en 1972 ? | Pong | 2
+Quel créateur japonais est à l'origine de Mario et de Zelda ? | Shigeru Miyamoto | 2
+Dans « Among Us », comment appelle-t-on le traître ? | L'imposteur | 1
+Quelle console de Nintendo est sortie en 2006 avec une manette à détection de mouvement ? | La Wii | 1
+Comment s'appelle l'intelligence artificielle ennemie de « Portal » ? | GLaDOS | 3
+Quel studio japonais a créé « Dark Souls » ? | FromSoftware | 3
+Quel créateur montpelliérain est à l'origine de Rayman ? | Michel Ancel | 3
+Quel jeu français de 2025 suit une expédition contre la Peintresse ? | Clair Obscur: Expedition 33 | 2
+
+# Informatique et Internet | 💻
+Que signifie le sigle « WWW » ? | World Wide Web | 1
+Qui a inventé le Web au CERN ? | Tim Berners-Lee | 3
+Combien de bits y a-t-il dans un octet ? | Huit | 2
+Qui a cofondé Microsoft avec Paul Allen ? | Bill Gates | 1
+Quel animal est la mascotte de Linux ? | Un manchot (Tux) | 2
+Que signifie « HTML » ? | HyperText Markup Language | 2
+Quel langage informatique doit son nom à une troupe d'humoristes britanniques ? | Python | 2
+Quel mathématicien a contribué à déchiffrer Enigma ? | Alan Turing | 2
+Quelle comtesse est souvent considérée comme la première programmeuse ? | Ada Lovelace | 3
+Quel terme français officiel désigne un « e-mail » ? | Courriel | 1
+Quel service français précurseur d'Internet a fermé en 2012 ? | Le Minitel | 1
+Que signifie le sigle « CPU » ? | Central Processing Unit (processeur) | 2
+Quel système numérique n'utilise que des 0 et des 1 ? | Le binaire | 1
+En quelle année le premier iPhone est-il sorti ? | 2007 | 2
+Quelle encyclopédie collaborative a été lancée en 2001 ? | Wikipédia | 1
+Quel outil de gestion de versions Linus Torvalds a-t-il créé en 2005 ? | Git | 3
+Quel était le premier nom du moteur de recherche Google ? | BackRub | 3
+Quelle combinaison de touches copie du texte sous Windows ? | Ctrl + C | 1
+Quel règlement européen protège les données personnelles depuis 2018 ? | Le RGPD | 2
+Comment appelle-t-on un courriel qui imite un organisme pour voler des données ? | Le hameçonnage (phishing) | 1
+
+# Langue française | ✍️
+Quel est le pluriel de « bijou » ? | Bijoux | 1
+Comment appelle-t-on un mot qui se lit dans les deux sens ? | Un palindrome | 2
+Quel est le féminin de « hérisson » au sens zoologique ? | Hérissonne | 3
+Que signifie « poser un lapin » ? | Ne pas venir à un rendez-vous | 1
+Quel nom, masculin au singulier, devient souvent féminin au pluriel et parle de passion ? | Amour | 3
+Comment dit-on 70 en Belgique et en Suisse ? | Septante | 1
+Quel est le contraire de « prolixe » ? | Laconique (ou concis) | 3
+Quelle institution fondée par Richelieu veille sur la langue ? | L'Académie française | 1
+Comment appelle-t-on deux mots qui se prononcent pareil mais s'écrivent différemment ? | Des homophones | 2
+Que signifie « avoir un cœur d'artichaut » ? | Tomber facilement amoureux | 2
+Quel signe place-t-on sous le c de « garçon » ? | La cédille | 1
+Quel est le participe passé du verbe « moudre » ? | Moulu | 3
+Que mesure-t-on quand on parle de « pieds » dans un alexandrin ? | Des syllabes (douze) | 2
+Quelle figure de style associe deux mots contraires, comme « obscure clarté » ? | L'oxymore | 2
+Quel argot inverse les syllabes ? | Le verlan | 1
+Comment appelle-t-on la peur des espaces clos ? | La claustrophobie | 1
+Que signifie l'expression « tomber dans les pommes » ? | S'évanouir | 1
+Combien de lettres compte l'alphabet français ? | 26 | 1
+Comment appelle-t-on un habitant de Saint-Étienne ? | Un Stéphanois | 3
+Quel est le pluriel de « œil » dans son sens courant ? | Yeux | 1
+
+# Monuments et architecture | 🗼
+Pour quel événement la tour Eiffel a-t-elle été construite ? | L'Exposition universelle de 1889 | 2
+Dans quelle ville se trouve la Sagrada Família ? | Barcelone | 1
+Quel monument indien est un mausolée de marbre blanc à Agra ? | Le Taj Mahal | 1
+Dans quel pays se trouve Machu Picchu ? | Le Pérou | 1
+Quel architecte a conçu la pyramide du Louvre ? | Ieoh Ming Pei | 3
+Dans quelle ville se trouve le Colisée ? | Rome | 1
+Quel sculpteur a créé la statue de la Liberté ? | Auguste Bartholdi | 2
+Dans quel pays se trouve le temple d'Angkor Vat ? | Le Cambodge | 2
+Quel architecte a conçu la Cité radieuse de Marseille ? | Le Corbusier | 3
+Quelle cité antique creusée dans la roche se visite en Jordanie ? | Pétra | 2
+Quel temple grec domine l'Acropole d'Athènes ? | Le Parthénon | 1
+Dans quel département se trouve le Mont-Saint-Michel ? | La Manche | 2
+Quel palais mauresque domine Grenade ? | L'Alhambra | 2
+Quel viaduc de l'Aveyron est l'un des plus hauts ponts du monde ? | Le viaduc de Millau | 1
+Dans quelle ville se trouve le Burj Khalifa ? | Dubaï | 1
+Quel monument de Berlin est surmonté d'un quadrige ? | La porte de Brandebourg | 2
+Quel château de la Loire est célèbre pour son escalier à double révolution ? | Chambord | 3
+En quel mois de 2019 l'incendie de Notre-Dame de Paris a-t-il eu lieu ? | Avril | 2
+Dans quelle ville se trouve la basilique Sainte-Sophie ? | Istanbul | 2
+Quel aqueduc romain franchit le Gardon ? | Le pont du Gard | 3
+
+# Nature et plantes | 🌿
+Quel arbre produit des glands ? | Le chêne | 1
+Quel pigment donne leur couleur verte aux feuilles ? | La chlorophylle | 1
+Quel arbre est le plus haut du monde ? | Le séquoia à feuilles d'if (séquoia côtier) | 2
+Comment appelle-t-on un arbre qui perd ses feuilles en hiver ? | Un arbre à feuilles caduques | 2
+Quelle fleur est le symbole des Pays-Bas ? | La tulipe | 1
+Que compte-t-on sur une souche pour connaître l'âge d'un arbre ? | Les cernes | 2
+Quel arbre donne les marrons non comestibles ? | Le marronnier | 1
+Quelle plante carnivore referme ses feuilles sur les insectes ? | La dionée (attrape-mouche) | 3
+Quelle échelle mesure la force du vent ? | L'échelle de Beaufort | 2
+Quel fruit vient du palmier-dattier ? | La datte | 1
+Quel nuage annonce les orages ? | Le cumulonimbus | 2
+Quelle plante est la source de la vanille ? | Une orchidée | 3
+Quel conifère perd ses aiguilles en hiver ? | Le mélèze | 3
+Quelle fleur offre-t-on traditionnellement le 1er mai en France ? | Le muguet | 1
+Quel gaz de l'atmosphère nous protège des ultraviolets ? | L'ozone | 1
+Quelle plante au suc urticant pousse souvent dans les jardins ? | L'ortie | 1
+Comment s'appelle la partie mâle d'une fleur ? | L'étamine | 3
+De quel arbre récolte-t-on le liège ? | Le chêne-liège | 2
+Comment appelle-t-on les colonnes qui montent du sol d'une grotte ? | Les stalagmites | 2
+Quel organisme naît de l'association d'une algue et d'un champignon ? | Le lichen | 3
+
+# Inventions | 💡
+Qui a mis au point l'imprimerie à caractères mobiles en Europe vers 1450 ? | Johannes Gutenberg | 1
+Quel Français a donné son nom à un récipient à ordures ? | Eugène Poubelle | 1
+Qui a déposé en 1876 le brevet du téléphone ? | Alexander Graham Bell | 2
+Quels frères ont fait voler le premier avion motorisé en 1903 ? | Les frères Wright | 2
+Quel engin volant Joseph et Étienne ont-ils fait décoller à Annonay en 1783 ? | La montgolfière | 1
+Quel savant français a mis au point le vaccin contre la rage ? | Louis Pasteur | 1
+Qui a inventé la dynamite ? | Alfred Nobel | 2
+Quel Français aveugle a inventé un alphabet en relief ? | Louis Braille | 1
+Quel physicien a inventé la pile électrique en 1800 ? | Alessandro Volta | 2
+Qui a découvert la pénicilline en 1928 ? | Alexander Fleming | 2
+Quel pays a inventé la poudre à canon ? | La Chine | 1
+Quel inventeur a donné son nom à un moteur à combustion à allumage par compression ? | Rudolf Diesel | 1
+Quel appareil Denis Papin a-t-il inventé, ancêtre de l'autocuiseur ? | Le digesteur (marmite de Papin) | 3
+Quel Hongrois a perfectionné le stylo à bille ? | László Bíró | 3
+Quelle machine Blaise Pascal a-t-il inventée en 1642 ? | La machine à calculer (Pascaline) | 2
+Quel Français a réalisé la plus ancienne photographie conservée ? | Nicéphore Niépce | 2
+Quel médecin français a inventé le stéthoscope ? | René Laennec | 3
+Quelle fermeture auto-agrippante est inspirée de fleurs de bardane ? | Le Velcro | 2
+Quel Français a breveté la carte à puce en 1974 ? | Roland Moreno | 3
+Quel inventeur a donné son nom à une unité de puissance et a perfectionné la machine à vapeur ? | James Watt | 2
+
+# BD et animation | 💬
+Quel est le nom du chien de Tintin ? | Milou | 1
+Qui a dessiné Astérix, sur les scénarios de Goscinny ? | Albert Uderzo | 1
+Quel cow-boy tire plus vite que son ombre ? | Lucky Luke | 1
+Quel dessinateur belge a créé les Schtroumpfs ? | Peyo | 3
+Quel studio a produit « Le Voyage de Chihiro » ? | Le studio Ghibli | 2
+Comment s'appelle le chien d'Obélix ? | Idéfix | 1
+Quel est le prénom de la grande sœur dans « La Reine des neiges » ? | Elsa | 1
+Dans « One Piece », quel est le rêve de Luffy ? | Devenir le roi des pirates | 2
+Quel dessinateur a créé Gaston Lagaffe ? | André Franquin | 3
+Quelle est la couleur de peau de la famille Simpson ? | Jaune | 1
+Quel premier long métrage de Pixar est sorti en 1995 ? | Toy Story | 2
+Comment s'appelle le professeur sourd dans Tintin ? | Tryphon Tournesol | 1
+Combien de boules de cristal faut-il réunir dans « Dragon Ball » ? | Sept | 2
+Quel est le vrai nom de Batman ? | Bruce Wayne | 2
+Quelle autrice a créé « Persepolis » ? | Marjane Satrapi | 3
+De quelle planète vient Superman ? | Krypton | 2
+Quel enfant à la houppette blonde est dessiné par Zep ? | Titeuf | 1
+Dans quelle ville se tient chaque année un grand festival français de la BD ? | Angoulême | 2
+Quel poisson-clown Marlin recherche-t-il ? | Nemo | 1
+Quel mangaka a créé « Astro Boy » ? | Osamu Tezuka | 3
+
+# Jeux de société | 🎲
+Combien de cases compte un échiquier ? | 64 | 2
+Quelle pièce d'échecs se déplace en L ? | Le cavalier | 1
+Combien de cartes compte un jeu classique sans jokers ? | 52 | 1
+Combien vaut la somme de deux faces opposées d'un dé classique ? | Sept | 2
+Combien vaut la lettre Z dans le Scrabble français ? | 10 points | 2
+Quel jeu de stratégie asiatique se joue avec des pierres noires et blanches ? | Le go | 1
+Dans le Cluedo, quel personnage porte un nom de condiment jaune ? | Le colonel Moutarde | 1
+Combien de cartes compte un jeu de tarot français ? | 78 | 3
+Combien de dominos contient un jeu classique double-six ? | 28 | 3
+Au poker, quelle main bat toutes les autres ? | La quinte flush royale | 2
+Quel est le nom de la petite boule visée à la pétanque ? | Le cochonnet | 1
+Au Yams, combien de dés lance-t-on ? | Cinq | 1
+Dans quel jeu la Voyante et la Sorcière se réveillent-elles la nuit ? | Les Loups-garous | 1
+À la belote, quelle est la carte la plus forte à l'atout ? | Le valet | 2
+Au Monopoly français, quelle est la rue la plus chère ? | La rue de la Paix | 1
+Combien de pions chaque joueur a-t-il au début aux dames internationales ? | 20 | 3
+Quel jeu de Klaus Teuber invite à coloniser une île ? | Catan | 2
+Combien de points un 501 aux fléchettes doit-il atteindre pour gagner ? | Zéro | 3
+Comment appelle-t-on le coup d'échecs où le roi et la tour bougent ensemble ? | Le roque | 2
+Quel jeu consiste à retirer des blocs d'une tour en bois ? | Le Jenga | 1
+
+# Politique et institutions | ⚖️
+Combien d'années dure le mandat du président de la République française ? | Cinq | 1
+Quel est le nom de la résidence du président français ? | Le palais de l'Élysée | 1
+En quelle année la Ve République a-t-elle été fondée ? | 1958 | 2
+Combien de députés compte l'Assemblée nationale ? | 577 | 3
+Où siège le Sénat français ? | Au palais du Luxembourg | 2
+Quelle est la devise de la République française ? | Liberté, Égalité, Fraternité | 1
+Dans quelle ville se tiennent les séances plénières mensuelles du Parlement européen ? | Strasbourg | 1
+Quelle ville accueille le siège principal de l'ONU ? | New York | 1
+Combien d'étoiles compte le drapeau européen ? | Douze | 2
+Qui fut le premier président de la Ve République ? | Charles de Gaulle | 1
+Combien de membres permanents compte le Conseil de sécurité de l'ONU ? | Cinq | 3
+Quel pays a voté pour quitter l'Union européenne en 2016 ? | Le Royaume-Uni | 1
+Quelle loi française de 1905 concerne les cultes ? | La séparation des Églises et de l'État | 2
+Dans quelle ville siège la Cour pénale internationale ? | La Haye | 3
+Combien d'années dure le mandat d'un sénateur français ? | Six | 3
+Quelle est la figure féminine symbole de la République ? | Marianne | 1
+Qui a porté la loi de 1975 dépénalisant l'avortement ? | Simone Veil | 2
+Combien d'étoiles compte le drapeau des États-Unis ? | 50 | 1
+Quel est le nom du parlement allemand ? | Le Bundestag | 2
+Qui fut la première femme Première ministre en France ? | Édith Cresson | 3
+
+# Fêtes et traditions | 🎉
+Que cache-t-on dans la galette des Rois ? | Une fève | 1
+Quelle fête célèbre-t-on le 31 octobre ? | Halloween | 1
+Combien de desserts compte le Noël provençal ? | Treize | 2
+De quel pays viennent les célèbres œufs de Fabergé ? | La Russie | 2
+Quel jour fête-t-on la musique en France ? | Le 21 juin | 1
+Quelle fête hindoue est appelée fête des lumières ? | Diwali | 2
+Quel plat les Américains mangent-ils traditionnellement à Thanksgiving ? | La dinde | 1
+Quel festival de la bière se tient à Munich ? | L'Oktoberfest | 1
+Quel saint fête-t-on le 17 mars en Irlande ? | Saint Patrick | 1
+Que mange-t-on à la Chandeleur ? | Des crêpes | 1
+Outre la prise de la Bastille, quel événement le 14 juillet commémore-t-il ? | La Fête de la Fédération (1790) | 3
+Dans quel pays célèbre-t-on le Día de los Muertos le plus célèbre ? | Le Mexique | 1
+Combien de bougies porte la ménorah de Hanoucca, bougie servante comprise ? | Neuf | 3
+Quelle fête marque la fin du ramadan ? | L'Aïd el-Fitr | 2
+Dans quelle ville a lieu la fête des Lumières le 8 décembre ? | Lyon | 1
+Quelle ville italienne est célèbre pour son carnaval masqué ? | Venise | 1
+Quel animal en papier colle-t-on dans le dos le 1er avril ? | Un poisson | 1
+Quel personnage accompagne saint Nicolas pour punir les enfants ? | Le père Fouettard | 2
+Quelle ville espagnole accueille les lâchers de taureaux de la San Fermín ? | Pampelune | 3
+Sous quelle plante s'embrasse-t-on au Nouvel An ? | Le gui | 2
+`;
+
+const BANK = {}, EMOJI = {};
+{
+  let c;
+  for (const l of SOURCE.split("\n")) {
+    const p = l.replace(/^#/, "").split("|").map(s => s.trim());
+    if (l.startsWith("#")) { c = p[0]; BANK[c] = []; EMOJI[c] = p[1] || "❔"; }
+    else if (p.length > 1 && c) BANK[c].push({ q: p[0], a: p[1], l: +p[2] || 2 });
+  }
+}
+const mix = (name, emoji, from) => { EMOJI[name] = emoji; BANK[name] = from.flatMap(c => BANK[c]); };
+mix("Culture générale", "🧠", Object.keys(BANK));
+mix("Cinéma et télé", "🍿", ["Cinéma", "Séries TV"]);
+mix("Art et littérature", "🖼️", ["Art et peinture", "Littérature"]);
+const CATS = Object.keys(BANK);
+/* Catégories alimentées aussi par Quizz API */
+const ONLINE = { "Géographie": "geographie", "Histoire": "histoire", "Sciences": "science", "Musique": "musique", "Sport": "sport",
+  "Gastronomie": "gastronomie", "Jeux vidéo": "jeux_videos", "Culture générale": "culture_generale", "Cinéma et télé": "tv_cinema", "Art et littérature": "art_litterature" };
+const LEVELS = ["", "facile", "moyen", "difficile"];
+const COLORS = { Rouge: "#c8321f", Bleu: "#1d5fc4", Vert: "#1b7a3d", Jaune: "#ffc400", Violet: "#7a35b5", Gris: "#33454a", Orange: "#e8730c", Rose: "#e0559b", Marron: "#7b4a24" };
+
+/* ---------- Outils ---------- */
+const $ = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("sextant." + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("sextant." + k, JSON.stringify(v)); } catch {} }
+};
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+const PIPS = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+function die(i) {
+  const name = cfg.colors[i], ink = name === "Jaune" ? "#14221f" : "#fff";
+  const dots = cfg.dice ? PIPS[i].map(p => `<circle cx="${8 + (p % 3) * 8}" cy="${8 + Math.floor(p / 3) * 8}" r="2.7" fill="${ink}"/>`).join("") : "";
+  const s = el("span");
+  s.innerHTML = `<svg class="die" viewBox="0 0 32 32" role="img" aria-label="${name}${cfg.dice ? ", face " + (i + 1) : ""}"><rect width="32" height="32" rx="${cfg.dice ? 7 : 16}" fill="${COLORS[name]}"/>${dots}</svg>`;
+  return s.firstChild;
+}
+let toastTimer;
+function toast(msg) {
+  $("toast").textContent = msg; $("toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 4500);
+}
+
+/* ---------- État ---------- */
+const cfg = { level: 0, dice: true, online: true, colors: Object.keys(COLORS).slice(0, 6), ...store.get("cfg", {}) };
+if (!(cfg.colors?.length === 6 && cfg.colors.every(c => COLORS[c]))) cfg.colors = Object.keys(COLORS).slice(0, 6);
+let mine = store.get("mine", {});           // questions importées depuis un assistant IA
+let chosen = store.get("chosen", []).filter(c => BANK[c]).slice(0, 6);
+let seen = store.get("seen", []);           // questions déjà jouées, de la plus ancienne à la plus récente
+if (!Array.isArray(seen)) seen = Object.values(seen).flat();
+let game = store.get("game", null);         // { cats, cards, i }
+if (game && !(game.cats?.length === 6 && game.cats.every(c => BANK[c]) && game.cards?.length)) game = null;
+let open = new Set(), hit = null;
+
+/* ---------- Choix des catégories ---------- */
+for (const c of CATS) {
+  const b = el("button", "cat");
+  b.dataset.c = c;
+  b.onclick = () => {
+    if (chosen.includes(c)) chosen = chosen.filter(x => x !== c);
+    else if (chosen.length < 6) chosen.push(c);
+    else return toast("Vous avez déjà six catégories. Retirez-en une pour la remplacer.");
+    drawSetup();
+  };
+  $("cats").append(b);
+}
+function drawSetup() {
+  store.set("chosen", chosen);
+  for (const b of $("cats").children) {
+    const c = b.dataset.c, i = chosen.indexOf(c);
+    b.setAttribute("aria-pressed", i >= 0);
+    b.replaceChildren(i >= 0 ? die(i) : el("span", "emo", EMOJI[c]), el("span", "", c));
+    if (cfg.online && ONLINE[c]) b.lastChild.append(el("small", "", "+ en ligne"));
+  }
+  const left = 6 - chosen.length;
+  $("cats").classList.toggle("full", !left);
+  $("start").disabled = left > 0;
+  $("start").textContent = left ? `Encore ${left} catégorie${left > 1 ? "s" : ""} à choisir` : "Commencer la partie";
+  $("resume").hidden = !game;
+}
+$("random").onclick = () => {
+  const pool = [...CATS]; chosen = [];
+  while (chosen.length < 6) chosen.push(...pool.splice(Math.floor(Math.random() * pool.length), 1));
+  drawSetup();
+};
+$("clear").onclick = () => { chosen = []; drawSetup(); };
+$("start").onclick = () => { game = { cats: [...chosen], cards: [], i: -1 }; show(true); nextCard(); };
+$("resume").onclick = () => { show(true); drawCard(); refill(); };
+$("back").onclick = () => { show(false); drawSetup(); };
+function show(playing) {
+  $("setup").hidden = playing; $("game").hidden = !playing;
+  open.clear(); hit = null; $("toast").hidden = true; scrollTo(0, 0);
+}
+
+/* ---------- Cartes ---------- */
+const levelOk = x => !cfg.level || x.l === cfg.level;
+function draw(cat) {
+  const done = new Set(seen), fresh = x => !done.has(x.q);
+  const bank = [...BANK[cat], ...(mine[cat] || [])];
+  const ready = (pool[cat] || []).filter(x => fresh(x) && levelOk(x));
+  const gemReady = geminiActive() ? ready.filter(x => aiSrc.get(x.q) === "gemini") : [];
+  const own = (mine[cat] || []).filter(x => fresh(x) && levelOk(x));
+  let left = bank.filter(x => fresh(x) && levelOk(x));
+  // Priorité aux questions importées, puis à Gemini (si actif), puis à celles en ligne ou de Claude, puis à la banque.
+  let from = own.length ? own
+    : gemReady.length ? gemReady
+    : ready.length && (!left.length || Math.random() < .7) ? ready
+    : left;
+  if (!from.length) {                       // niveau épuisé : niveau le plus proche
+    left = bank.filter(fresh);
+    const gap = Math.min(...left.map(x => Math.abs(x.l - cfg.level)));
+    from = left.filter(x => Math.abs(x.l - cfg.level) === gap);
+  }
+  if (!from.length) {                       // tout est épuisé : on remélange
+    const all = new Set(bank.map(x => x.q)), played = seen.filter(q => all.has(q));
+    const recent = new Set(played.slice(-Math.floor(all.size / 2)));
+    seen = seen.filter(q => !all.has(q) || recent.has(q));
+    left = bank.filter(x => !recent.has(x.q));
+    from = left.filter(levelOk); if (!from.length) from = left;
+    toast(`Toutes les questions « ${cat} » ont été jouées, on remélange.`);
+  }
+  const x = pick(from);
+  seen.push(x.q);
+  return x;
+}
+function nextCard() {
+  if (game.i === game.cards.length - 1) {
+    game.cards.push(game.cats.map(draw));
+    if (game.cards.length > 60) game.offset = (game.offset || 0) + 1, game.cards.shift();
+    seen = seen.slice(-4000); store.set("seen", seen);
+    game.i = game.cards.length - 1;
+  } else game.i++;
+  open.clear(); hit = null;
+  drawCard(true); refill();
+}
+function drawCard(anim) {
+  store.set("game", game);
+  const card = $("card");
+  card.replaceChildren(...game.cards[game.i].map((x, i) => {
+    const b = el("button", "row"), t = el("span", "txt");
+    const lab = el("span", "lab", game.cats[i]);
+    if (x.l) lab.append(el("i", "", " · " + LEVELS[x.l]));
+    t.append(lab, el("span", "q", x.q.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0")), el("span", "ch", (x.c || []).join("  /  ")), el("span", "a"), el("span", "hint", "Toucher pour voir la réponse"));
+    b.append(die(i), t);
+    b.onclick = () => { open.has(i) ? open.delete(i) : open.add(i); paint(); };
+    return b;
+  }));
+  paint();
+  $("num").textContent = "Carte " + (game.i + 1 + (game.offset || 0));
+  $("prev").disabled = game.i === 0;
+  $("roll").hidden = !cfg.dice;
+  refreshStatus();
+  if (anim) { card.classList.remove("deal"); void card.offsetWidth; card.classList.add("deal"); scrollTo(0, 0); }
+}
+function paint() {
+  const card = $("card");
+  card.classList.toggle("rolled", hit !== null);
+  [...card.children].forEach((r, i) => {
+    const o = open.has(i);
+    r.classList.toggle("hit", hit === i);
+    r.setAttribute("aria-expanded", o);
+    r.querySelector(".a").hidden = !o;
+    r.querySelector(".a").textContent = o ? game.cards[game.i][i].a : "";
+    r.querySelector(".hint").hidden = o || (hit !== null ? hit !== i : i !== 0);
+  });
+  $("all").textContent = open.size === 6 ? "Cacher les réponses" : "Voir toutes les réponses";
+}
+$("next").onclick = nextCard;
+$("prev").onclick = () => { if (game.i > 0) { game.i--; open.clear(); hit = null; drawCard(true); } };
+$("all").onclick = () => { open = open.size === 6 ? new Set() : new Set([0, 1, 2, 3, 4, 5]); paint(); };
+$("roll").onclick = () => {
+  hit = Math.floor(Math.random() * 6); paint();
+  $("card").children[hit].scrollIntoView({ block: "center" });
+  toast(`Le dé donne ${hit + 1} : ${game.cats[hit]}`);
+};
+addEventListener("keydown", e => {
+  if ($("game").hidden || $("ai").open || $("set").open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "ArrowRight") nextCard();
+  else if (e.key === "ArrowLeft") $("prev").click();
+  else if (e.key.toLowerCase() === "d" && cfg.dice) $("roll").click();
+  else if (/^[1-6]$/.test(e.key)) $("card").children[e.key - 1].click();
+});
+
+/* ---------- Réglages ---------- */
+function drawSet() {
+  store.set("cfg", cfg);
+  for (const b of $("level").children) b.setAttribute("aria-pressed", +b.dataset.l === cfg.level);
+  $("dice").checked = cfg.dice; $("online").checked = cfg.online;
+  const names = $("game").hidden ? chosen : game.cats;
+  $("cols").replaceChildren(...cfg.colors.map((name, i) => {
+    const row = el("div", "col"), sel = el("select"), who = names[i] || "Catégorie " + (i + 1);
+    sel.setAttribute("aria-label", "Couleur de " + who);
+    for (const c of Object.keys(COLORS)) sel.add(new Option(c, c, false, c === name));
+    sel.onchange = () => {
+      const j = cfg.colors.indexOf(sel.value);
+      if (j >= 0) cfg.colors[j] = name;
+      cfg.colors[i] = sel.value; drawSet();
+      $("cols").children[i].querySelector("select").focus();
+    };
+    row.append(die(i), el("span", "", who), sel);
+    return row;
+  }));
+}
+let setLevel0 = cfg.level;
+for (const b of document.querySelectorAll(".setOpen")) b.onclick = () => { setLevel0 = cfg.level; drawSet(); $("set").showModal(); };
+for (const b of $("level").children) b.onclick = () => { cfg.level = +b.dataset.l; drawSet(); };
+$("dice").onchange = e => { cfg.dice = e.target.checked; drawSet(); };
+$("online").onchange = e => {
+  cfg.online = e.target.checked;
+  if (!cfg.online) { for (const c in pool) pool[c] = pool[c].filter(x => aiSrc.has(x.q)); }
+  netDown = false; drawSet();
+};
+$("setClose").onclick = () => $("set").close();
+$("set").onclose = () => {
+  if ($("game").hidden) return drawSetup();
+  if (!cfg.dice) hit = null;
+  if (cfg.level !== setLevel0) {
+    cancelAI();
+    if (lastFailShort === "Aucune nouveauté") { failed = false; lastFailShort = ""; lastFailMsg = ""; }
+  }
+  dry = {}; drawCard(); refill();
+};
+
+/* ---------- Questions en ligne et par IA ---------- */
+const DEFAULT_MODELS = { gemini: "gemini-2.5-flash", claude: "claude-haiku-5-5" };
+function inCanvas() {
+  try {
+    if (/(^|\.)(usercontent\.goog|googleusercontent\.com|gemini\.google\.com|aistudio\.google\.com)$/i.test(location.hostname)) return true;
+    if (location.protocol === "about:" || location.protocol === "blob:" || location.protocol === "data:") return true;
+    if (window.self !== window.top && (location.origin === "null" || /gemini\.google\.com|aistudio\.google\.com/i.test(document.referrer || ""))) return true;
+  } catch {}
+  return false;
+}
+function loadAI() {
+  const raw = store.get("ai", null);
+  const base = { provider: "gemini", disabled: false, keys: { gemini: "", claude: "" }, models: { ...DEFAULT_MODELS } };
+  if (!raw || typeof raw !== "object") return base;
+  if (raw.keys || raw.models) {
+    return {
+      provider: raw.provider === "claude" ? "claude" : "gemini",
+      disabled: !!raw.disabled,
+      keys: {
+        gemini: typeof raw.keys?.gemini === "string" ? raw.keys.gemini : "",
+        claude: typeof raw.keys?.claude === "string" ? raw.keys.claude : ""
+      },
+      models: {
+        gemini: (typeof raw.models?.gemini === "string" && raw.models.gemini.trim()) || DEFAULT_MODELS.gemini,
+        claude: (typeof raw.models?.claude === "string" && raw.models.claude.trim()) || DEFAULT_MODELS.claude
+      }
+    };
+  }
+  const oldKey = typeof raw.key === "string" ? raw.key : "";
+  const oldModel = typeof raw.model === "string" ? raw.model.trim() : "";
+  const prov = oldKey && (oldKey.startsWith("sk-ant-") || /^claude-/i.test(oldModel)) ? "claude" : "gemini";
+  base.provider = prov;
+  if (oldKey) base.keys[prov] = oldKey;
+  if (oldModel) base.models[prov] = oldModel;
+  return base;
+}
+let ai = loadAI();
+let pool = {}, dry = {}, netBusy = false, netDown = false;
+let busy = false, failed = false, lastFailShort = "", lastFailMsg = "", aiRun = 0, aiAbort = null;
+const aiSrc = new Map(); // question -> "gemini" | "claude", pour garder {q, a, l} pur dans pool[cat]
+
+const aiActive = () => {
+  if (ai.disabled) return false;
+  if (ai.provider === "gemini") return !!ai.keys.gemini || inCanvas();
+  return !!ai.keys.claude;
+};
+const geminiActive = () => ai.provider === "gemini" && aiActive();
+const aiKey = () => ai.keys[ai.provider] || "";
+const aiModel = () => (ai.models[ai.provider] || DEFAULT_MODELS[ai.provider]).trim().replace(/^models\//, "");
+
+function status(t) { $("status").textContent = t; }
+const clean = v => typeof v === "string" || typeof v === "number" ? String(v).trim() : "";
+const normQ = s => clean(s).toLowerCase().replace(/[’']/g, "'").replace(/[?.!,;:«»"()]/g, " ").replace(/\s+/g, " ").trim();
+const low = c => { const s = new Set(seen); return (pool[c] || []).filter(x => levelOk(x) && !s.has(x.q)).length < 3; };
+const geminiLow = c => {
+  const s = new Set(seen);
+  return (pool[c] || []).filter(x => aiSrc.get(x.q) === "gemini" && levelOk(x) && !s.has(x.q)).length < 4;
+};
+function minAhead(prov) {
+  if (!game) return 0;
+  const s = new Set(seen);
+  return Math.min(...game.cats.map(c =>
+    (pool[c] || []).filter(x => aiSrc.get(x.q) === prov && levelOk(x) && !s.has(x.q)).length
+  ));
+}
+function getAICats() {
+  if (!game || !aiActive()) return [];
+  if (ai.provider === "gemini") return game.cats.filter(geminiLow);
+  return game.cats.filter(c => !(cfg.online && ONLINE[c] && !dry[c] && !netDown) && low(c));
+}
+function refreshStatus() {
+  if (!game) return;
+  if (busy) return status((ai.provider === "gemini" ? "Gemini" : "Claude") + " écrit de nouvelles questions…");
+  if (failed) return status(lastFailMsg || "IA en pause · banque intégrée");
+  if (geminiActive()) {
+    const n = minAhead("gemini");
+    return status(n > 0 ? `Gemini · ${n} carte${n > 1 ? "s" : ""} d'avance` : "Gemini prêt");
+  }
+  if (aiActive()) return status("Claude prêt");
+  if (cfg.online) {
+    if (netDown) return status("Hors ligne, banque intégrée");
+    if (Object.values(pool).some(arr => arr.length)) return status("Avec Quizz API");
+  }
+  status("");
+}
+function cancelAI() {
+  aiRun++;
+  if (aiAbort) { try { aiAbort.abort(); } catch {} aiAbort = null; }
+  busy = false;
+}
+function clearAIPool() {
+  for (const c in pool) pool[c] = pool[c].filter(x => !aiSrc.has(x.q));
+  aiSrc.clear();
+}
+function refill() { refillOnline(); refillAI(); }
+
+function catKnownQs(c) {
+  const set = new Set();
+  for (const x of BANK[c]) set.add(x.q);
+  for (const x of mine[c] || []) set.add(x.q);
+  for (const x of pool[c] || []) set.add(x.q);
+  if (game) {
+    const idx = game.cats.indexOf(c);
+    if (idx >= 0) for (const card of game.cards) if (card[idx]?.q) set.add(card[idx].q);
+  }
+  return set;
+}
+
+/* Ces questions viennent d'un QCM : on montre les choix quand la question en dépend, ou en niveau facile. */
+const NEEDS = /parmi|suivant|lequel|laquelle|lesquel|\bces\b|n['’]est pas|n['’]a pas|vrai ou faux|:\s*$|…|\.\.\./i;
+async function refillOnline() {
+  if (!cfg.online || netBusy || netDown || !game) return;
+  const cats = game.cats.filter(c => ONLINE[c] && !dry[c] && low(c));
+  if (!cats.length) return;
+  netBusy = true;
+  const res = await Promise.allSettled(cats.map(async c => {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
+    try {
+      const url = `https://quizzapi.jomoreschi.fr/api/v2/quiz?limit=25&category=${ONLINE[c]}` +
+        (cfg.level ? "&difficulty=" + ["", "facile", "normal", "difficile"][cfg.level] : "");
+      const r = await fetch(url, { signal: stop.signal });
+      if (!r.ok) throw new Error(r.status);
+      const known = new Set([...seen, ...(pool[c] || []).map(x => x.q)]);
+      let n = 0;
+      for (const x of (await r.json()).quizzes || []) {
+        const q = clean(x.question), a = clean(x.answer);
+        if (!q || !a || known.has(q)) continue;
+        const l = { facile: 1, normal: 2, difficile: 3 }[x.difficulty] || 2;
+        const bad = (Array.isArray(x.badAnswers) ? x.badAnswers : []).map(clean).filter(Boolean);
+        const item = { q, a, l };
+        if (bad.length && (l === 1 || NEEDS.test(q))) item.c = [a, ...bad].map(v => [Math.random(), v]).sort((m, n) => m[0] - n[0]).map(v => v[1]);
+        known.add(q); (pool[c] ||= []).push(item); n++;
+      }
+      if (!n) dry[c] = true;                // plus rien de nouveau dans cette catégorie
+    } finally { clearTimeout(t); }
+  }));
+  netBusy = false;
+  netDown = res.every(r => r.status === "rejected");
+  if (!aiActive()) status(netDown ? "Hors ligne, banque intégrée" : "Avec Quizz API");
+  else if (failed && !netDown) status((lastFailShort || "IA en pause") + " · Quizz API");
+}
+
+function askFor(cats, count) {
+  const avoid = cats.map(c => {
+    const own = catKnownQs(c);
+    const played = seen.filter(q => own.has(q));
+    const queued = (pool[c] || []).filter(x => aiSrc.has(x.q)).map(x => x.q);
+    return `${c} : ${[...new Set([...played, ...queued])].slice(-20).join(" / ") || "rien"}`;
+  }).join("\n");
+  return `Écris des questions de culture générale originales, en français, pour un jeu entre amis.
+Catégories : ${JSON.stringify(cats)}. ${count} questions par catégorie, ${cfg.level ? "toutes de niveau " + LEVELS[cfg.level] + " (n = " + cfg.level + ")" : "de difficulté variée"}.
+Chaque question a une seule réponse courte, vérifiable et qui ne change pas avec le temps. N'utilise que des faits dont tu es certain.
+Évite ces questions déjà posées :
+${avoid}
+Réponds uniquement par un objet JSON, avec les noms exacts des catégories comme clés et n = 1 (facile), 2 (moyen) ou 3 (difficile) :
+{"Catégorie":[{"q":"question","a":"réponse","n":1}]}`;
+}
+function readAnswer(txt) {
+  const start = txt.indexOf("{"), end = txt.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new SyntaxError();
+  const out = JSON.parse(txt.slice(start, end + 1)), got = {};
+  for (const c of CATS) for (const x of Array.isArray(out[c]) ? out[c] : []) {
+    const q = clean(x?.q), a = clean(x?.a), lv = +(x?.n ?? x?.l);
+    if (q && a) (got[c] ||= []).push({ q, a, l: [1, 2, 3].includes(lv) ? lv : cfg.level || 2 });
+  }
+  if (!Object.keys(got).length) throw new SyntaxError();
+  return got;
+}
+
+function makeAIError(short, msg) {
+  const err = new Error(msg);
+  err.short = short;
+  return err;
+}
+function sanitizeMsg(msg, key) {
+  let s = String(msg || "").replace(/\s+/g, " ").trim();
+  if (key) s = s.split(key).join("…");
+  return s.length > 90 ? s.slice(0, 89) + "…" : s;
+}
+function httpAIError(prov, httpStatus, apiMsg, key, canvasKeyless) {
+  const name = prov === "gemini" ? "Gemini" : "Claude";
+  const safe = sanitizeMsg(apiMsg, key);
+  if (httpStatus === 429 || /quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(apiMsg))
+    return makeAIError(`Quota ${name} atteint`, `Quota ${name} atteint, suite avec la banque intégrée.`);
+  if (httpStatus === 404)
+    return makeAIError(`Modèle ${name} introuvable`, `Modèle ${name} introuvable. Vérifiez le champ Modèle.`);
+  if (httpStatus === 401 || httpStatus === 403 || /api.?key|unregistered|unauthorized|permission/i.test(apiMsg)) {
+    if (canvasKeyless) return makeAIError("Gemini indisponible", "Accès Gemini absent dans cet aperçu, suite avec la banque intégrée.");
+    return makeAIError(`Clé ${name} refusée`, `Clé API ${name} refusée, suite avec la banque intégrée.`);
+  }
+  return makeAIError(`${name} indisponible`, `${name} indisponible (${safe || "erreur " + httpStatus}), suite avec la banque intégrée.`);
+}
+
+async function callGemini(cats, count, key, model, signal) {
+  const canvasKeyless = !key && inCanvas();
+  const prompt = askFor(cats, count);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+  const buildBody = withSchema => {
+    const generationConfig = {
+      temperature: 0.9,
+      maxOutputTokens: 8192,
+      responseMimeType: "application/json"
+    };
+    if (withSchema) {
+      const properties = {};
+      for (const c of cats) {
+        properties[c] = {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              q: { type: "STRING" },
+              a: { type: "STRING" },
+              n: { type: "INTEGER" }
+            },
+            required: ["q", "a", "n"]
+          }
+        };
+      }
+      generationConfig.responseSchema = { type: "OBJECT", properties, required: cats };
+    }
+    return JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig });
+  };
+  const post = async body => {
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, signal });
+    const rawText = await res.text();
+    let data = null;
+    try { data = JSON.parse(rawText); } catch {}
+    return { ok: res.ok, status: res.status, data, apiMsg: data?.error?.message || "" };
+  };
+  let r = await post(buildBody(true));
+  if (!r.ok && r.status === 400 && /schema|propert|invalid.?argument/i.test(r.apiMsg) && !/api.?key/i.test(r.apiMsg)) {
+    r = await post(buildBody(false));
+  }
+  if (!r.ok) throw httpAIError("gemini", r.status, r.apiMsg, key, canvasKeyless);
+  if (!r.data) throw new SyntaxError();
+  const cand = r.data.candidates?.[0];
+  if (!cand) {
+    const reason = r.data.promptFeedback?.blockReason;
+    throw makeAIError("Gemini indisponible", reason ? `Requête Gemini bloquée (${reason}), suite avec la banque intégrée.` : "Réponse Gemini vide, suite avec la banque intégrée.");
+  }
+  const txt = (cand.content?.parts || []).filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("");
+  if (!txt) {
+    if (cand.finishReason === "MAX_TOKENS") throw makeAIError("Réponse Gemini tronquée", "Réponse Gemini tronquée, suite avec la banque intégrée.");
+    throw new SyntaxError();
+  }
+  return readAnswer(txt);
+}
+
+async function callClaude(cats, count, key, model, signal) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json", "x-api-key": key,
+      "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({ model, max_tokens: 8000, messages: [{ role: "user", content: askFor(cats, count) }] }),
+    signal
+  });
+  const rawText = await res.text();
+  let data = null;
+  try { data = JSON.parse(rawText); } catch {}
+  if (!res.ok) throw httpAIError("claude", res.status, data?.error?.message || "", key, false);
+  if (!data) throw new SyntaxError();
+  return readAnswer((data.content || []).map(b => b.text || "").join(""));
+}
+
+async function refillAI() {
+  if (!aiActive() || busy || failed || !game) return;
+  const cats = getAICats();
+  if (!cats.length) return;
+  const prov = ai.provider, key = aiKey(), model = aiModel(), levelAtStart = cfg.level;
+  const myRun = ++aiRun, stop = new AbortController(), neededBefore = new Set(cats);
+  const timer = setTimeout(() => stop.abort(), 25000);
+  aiAbort = stop; busy = true;
+  status((prov === "gemini" ? "Gemini" : "Claude") + " écrit de nouvelles questions…");
+  let added = 0;
+  try {
+    const got = prov === "gemini"
+      ? await callGemini(cats, 6, key, model, stop.signal)
+      : await callClaude(cats, 6, key, model, stop.signal);
+    if (myRun !== aiRun) return;
+    const seenNorm = new Set(seen.map(normQ));
+    for (const c of cats) {
+      let list = got[c] || [];
+      if (!list.length) continue;
+      if (levelAtStart) {
+        const exact = list.filter(x => x.l === levelAtStart);
+        list = exact.length ? exact : list.map(x => ({ ...x, l: levelAtStart }));
+      }
+      const known = new Set([...catKnownQs(c)].map(normQ));
+      for (const x of list) {
+        const nq = normQ(x.q);
+        if (!nq || known.has(nq) || seenNorm.has(nq)) continue;
+        known.add(nq); seenNorm.add(nq);
+        aiSrc.set(x.q, prov);
+        (pool[c] ||= []).push({ q: x.q, a: x.a, l: levelAtStart || x.l });
+        added++;
+      }
+    }
+    if (!added) {
+      failed = true;
+      lastFailShort = "Aucune nouveauté";
+      lastFailMsg = "IA en pause · banque intégrée";
+      toast(`${prov === "gemini" ? "Gemini" : "Claude"} n'a pas proposé de nouvelle question, suite avec la banque intégrée.`);
+      if (cfg.online) refillOnline();
+    }
+  } catch (e) {
+    if (myRun !== aiRun) return;
+    failed = true;
+    const label = prov === "gemini" ? "Gemini" : "Claude";
+    if (e?.short) {
+      lastFailShort = e.short;
+      lastFailMsg = e.short + " · banque intégrée";
+      toast(e.message);
+    } else if (e instanceof SyntaxError) {
+      lastFailShort = `Réponse ${label} illisible`;
+      lastFailMsg = lastFailShort + " · banque intégrée";
+      toast(`${label} : réponse illisible, suite avec la banque intégrée.`);
+    } else if (e?.name === "AbortError") {
+      lastFailShort = `${label} trop lent`;
+      lastFailMsg = lastFailShort + " · banque intégrée";
+      toast(`${label} ne répond pas, suite avec la banque intégrée.`);
+    } else {
+      const safe = sanitizeMsg(e?.message, key);
+      lastFailShort = `${label} indisponible`;
+      lastFailMsg = lastFailShort + " · banque intégrée";
+      toast(`${label} indisponible${safe ? " (" + safe + ")" : ""}, suite avec la banque intégrée.`);
+    }
+    status(lastFailMsg);
+    if (cfg.online) refillOnline();
+  } finally {
+    clearTimeout(timer);
+    if (myRun === aiRun) {
+      busy = false;
+      aiAbort = null;
+      if (!failed) refreshStatus();
+    }
+  }
+  if (added > 0 && myRun === aiRun && !failed && game && aiActive()) {
+    if (getAICats().some(c => !neededBefore.has(c))) refillAI();
+  }
+}
+
+/* Mode gratuit : copier la demande, coller la réponse */
+const countMine = () => Object.values(mine).flat().length;
+let draftAI = null;
+function paintAI() {
+  const p = draftAI.provider, canvasGem = p === "gemini" && inCanvas();
+  for (const b of $("provider").children) b.setAttribute("aria-pressed", b.dataset.p === p);
+  $("aiState").hidden = !(failed && lastFailShort);
+  if (failed && lastFailShort) $("aiState").textContent = `En pause : ${lastFailShort}. Enregistrez pour réessayer.`;
+  if (p === "gemini") {
+    $("aiHint").textContent = canvasGem
+      ? "Dans cet aperçu Canvas, Gemini est utilisé sans clé à saisir (ou avec la vôtre si vous en renseignez une). Le champ Modèle reste modifiable."
+      : "Gemini écrit des questions pendant la partie avec votre clé API Google AI Studio (offre gratuite selon les quotas). La clé reste dans ce navigateur : ne l'écrivez jamais dans le fichier publié sur GitHub.";
+    $("keyLabel").textContent = canvasGem ? "Clé API Gemini (facultative dans Canvas)" : "Clé API Gemini";
+    $("key").placeholder = "AIza…";
+    $("aiSave").textContent = canvasGem && !draftAI.keys.gemini ? "Activer Gemini" : "Enregistrer";
+  } else {
+    $("aiHint").textContent = "Claude écrit des questions pendant la partie. Les appels sont facturés sur votre compte API Anthropic. La clé reste dans ce navigateur : ne l'écrivez jamais dans le fichier publié sur GitHub.";
+    $("keyLabel").textContent = "Clé API Anthropic";
+    $("key").placeholder = "sk-ant-…";
+    $("aiSave").textContent = "Enregistrer la clé";
+  }
+  $("key").value = draftAI.keys[p] || "";
+  $("model").value = draftAI.models[p] || DEFAULT_MODELS[p];
+  $("wipe").hidden = !countMine();
+  $("wipe").textContent = `Effacer mes ${countMine()} questions`;
+}
+function drawAI() {
+  draftAI = { provider: ai.provider, keys: { ...ai.keys }, models: { ...ai.models } };
+  paintAI();
+}
+function stashDraft() {
+  if (!draftAI) return;
+  const p = draftAI.provider;
+  draftAI.keys[p] = $("key").value.trim();
+  draftAI.models[p] = $("model").value.trim() || DEFAULT_MODELS[p];
+}
+for (const b of $("provider").children) b.onclick = () => {
+  stashDraft();
+  draftAI.provider = b.dataset.p;
+  paintAI();
+};
+$("aiOpen").onclick = () => { drawAI(); $("ai").showModal(); };
+$("copy").onclick = async () => {
+  if (!chosen.length) return $("copy").textContent = "Choisissez d'abord vos catégories";
+  const text = askFor(chosen, 10);
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = el("textarea"); t.value = text; $("ai").append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  $("copy").textContent = "Demande copiée";
+  setTimeout(() => $("copy").textContent = "Copier la demande", 2500);
+};
+$("import").onclick = () => {
+  let n = 0;
+  try {
+    const got = readAnswer($("paste").value);
+    for (const c in got) {
+      const known = new Set([...BANK[c], ...(mine[c] || [])].map(x => x.q));
+      for (const x of got[c]) if (!known.has(x.q)) { known.add(x.q); (mine[c] ||= []).push(x); n++; }
+    }
+  } catch { $("import").textContent = "Réponse illisible, recopiez-la en entier"; setTimeout(() => $("import").textContent = "Ajouter ces questions", 3500); return; }
+  store.set("mine", mine); $("paste").value = ""; $("ai").close();
+  toast(n ? `${n} questions ajoutées. Elles passeront en premier.` : "Ces questions étaient déjà dans le jeu.");
+};
+$("wipe").onclick = () => { mine = {}; store.set("mine", mine); paintAI(); };
+$("aiClose").onclick = () => $("ai").close();
+$("aiSave").onclick = () => {
+  stashDraft();
+  const prevProv = ai.provider;
+  ai = { provider: draftAI.provider, disabled: false, keys: { ...draftAI.keys }, models: { ...draftAI.models } };
+  cancelAI();
+  if (prevProv !== ai.provider) clearAIPool();
+  failed = false; lastFailShort = ""; lastFailMsg = "";
+  store.set("ai", ai); $("ai").close();
+  if (game) { refreshStatus(); refill(); }
+  if (ai.provider === "gemini") {
+    toast(ai.keys.gemini
+      ? "Gemini complétera les questions pendant la partie."
+      : inCanvas()
+        ? "Gemini est activé via l'aperçu Canvas."
+        : "Aucune clé Gemini enregistrée.");
+  } else {
+    toast(ai.keys.claude ? "Claude complétera les questions pendant la partie." : "Aucune clé enregistrée.");
+  }
+};
+$("aiOff").onclick = () => {
+  stashDraft();
+  const hadKey = !!ai.keys[draftAI.provider];
+  ai = { ...ai, provider: draftAI.provider, disabled: true, keys: { ...ai.keys, [draftAI.provider]: "" }, models: { ...ai.models, [draftAI.provider]: draftAI.models[draftAI.provider] } };
+  cancelAI(); clearAIPool();
+  failed = false; lastFailShort = ""; lastFailMsg = "";
+  store.set("ai", ai); $("ai").close();
+  if (game) { refreshStatus(); refillOnline(); }
+  toast(hadKey ? "Mode automatique désactivé, clé effacée." : "Mode automatique désactivé.");
+};
+
+drawSetup();
+</script>
+</body>
+</html>
